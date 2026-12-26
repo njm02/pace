@@ -17,13 +17,35 @@ const App = {
 };
 // ---- Tab bar: tap, or slide the oval with a finger. The screen changes when the finger lets go.
 const Tabs = (() => {
-  const bar = document.getElementById('bar'), lens = document.getElementById('lens'), all = [...bar.querySelectorAll('button')], STEP = 205 / 3;
-  let at = 0, hold = null;
-  const put = (x) => { lens.style.translate = x + 'px 0'; };
+  const bar = document.getElementById('bar'), lens = document.getElementById('lens'), all = [...bar.querySelectorAll('button')], STEP = 82;
+  let at = 0, hold = null, first = true;
+  // one spring moves the oval, one drawing per frame. Lower stiffness = looser, lower damping = more bounce.
+  const FOLLOW = { stiffness: 300, damping: 24 }, SETTLE = { stiffness: 210, damping: 19 };
+  let x = 0, vx = 0, goal = 0, size = 0, vs = 0, last = 0, raf = 0;
+  const draw = () => {
+    const stretch = Math.min(0.09, Math.abs(vx) / 9000); // a touch longer while it moves fast
+    lens.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0) scale(' + (1 + size * 0.07 + stretch).toFixed(4) + ',' + (1 + size * 0.1 - stretch * 0.6).toFixed(4) + ')';
+  };
+  const step = (now) => {
+    const s = hold && hold.moved ? FOLLOW : SETTLE, up = hold ? 1 : 0;
+    let left = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
+    for (; left > 0; left -= 0.004) {
+      const d = Math.min(0.004, left);
+      vx += (s.stiffness * (goal - x) - s.damping * vx) * d; x += vx * d;
+      vs += (340 * (up - size) - 26 * vs) * d; size += vs * d;
+    }
+    const still = Math.abs(goal - x) < 0.05 && Math.abs(vx) < 1 && Math.abs(up - size) < 0.004 && Math.abs(vs) < 0.05;
+    if (still) { x = goal; vx = 0; size = up; vs = 0; }
+    draw(); raf = still ? 0 : requestAnimationFrame(step);
+  };
+  const wake = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); } };
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const put = (to) => { goal = to; if (calm.matches) { x = to; vx = 0; draw(); } else wake(); };
   const clamp = (x) => Math.max(0, Math.min(STEP * 2, x)), near = (x) => Math.round(clamp(x) / STEP);
   const mark = (i) => all.forEach((b, n) => b.classList.toggle('near', n === i));
   function select(tab) {
     at = all.findIndex((b) => b.dataset.tab === tab); put(at * STEP); mark(at);
+    if (first) { first = false; x = goal; draw(); }
     all.forEach((b, n) => (n === at ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
   }
   function go(i) {
@@ -31,25 +53,25 @@ const Tabs = (() => {
     if (tab === App.tab) { put(at * STEP); mark(at); return; }
     put(i * STEP); mark(i); requestAnimationFrame(() => App.show(tab)); // the oval starts moving first, then the screen changes
   }
-  const spot = (e) => { const r = bar.getBoundingClientRect(); return (e.clientX - r.left) / r.width * 215 - 5; }; // finger position inside the bar
+  const spot = (e) => { const r = bar.getBoundingClientRect(); return (e.clientX - r.left) / r.width * 256 - 5; }; // finger position inside the bar
   bar.addEventListener('pointerdown', (e) => {
     if (hold || e.button) return;
-    const x = spot(e), on = Math.max(0, Math.min(2, Math.floor(x / STEP)));
+    const f = spot(e), on = Math.max(0, Math.min(2, Math.floor(f / STEP)));
     // on the oval: it keeps its place under the finger. Elsewhere: it comes to the finger once it slides.
-    hold = { id: e.pointerId, x0: x, on, grip: on === at ? x - at * STEP : STEP / 2, moved: false, x: at * STEP, v: 0, t: e.timeStamp };
-    bar.setPointerCapture(e.pointerId); bar.classList.add('held');
+    hold = { id: e.pointerId, x0: f, on, grip: on === at ? f - at * STEP : STEP / 2, moved: false, x: at * STEP, v: 0, t: e.timeStamp };
+    bar.setPointerCapture(e.pointerId); bar.classList.add('held'); wake();
   });
   bar.addEventListener('pointermove', (e) => {
     if (!hold || e.pointerId !== hold.id) return;
-    const x = spot(e); if (!hold.moved && Math.abs(x - hold.x0) < 4) return;
-    hold.moved = true; bar.classList.add('sliding');
-    const to = clamp(x - hold.grip), dt = Math.max(1, e.timeStamp - hold.t);
+    const f = spot(e); if (!hold.moved && Math.abs(f - hold.x0) < 4) return;
+    hold.moved = true; 
+    const to = clamp(f - hold.grip), dt = Math.max(1, e.timeStamp - hold.t);
     hold.v = hold.v * 0.6 + (to - hold.x) / dt * 0.4; hold.x = to; hold.t = e.timeStamp;
     put(to); mark(near(to));
   });
   const end = (e, keep) => {
     if (!hold || e.pointerId !== hold.id) return;
-    const h = hold; hold = null; bar.classList.remove('held', 'sliding');
+    const h = hold; hold = null; bar.classList.remove('held'); wake();
     if (!keep) { put(at * STEP); mark(at); return; }
     const v = e.timeStamp - h.t > 80 ? 0 : h.v; // a quick flick carries a little further
     go(h.moved ? near(h.x + Math.max(-25, Math.min(25, v * 60))) : h.on);
