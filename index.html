@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- 390 is the width the app was designed at; iPhones scale it to fit their own screen -->
+<meta name="viewport" content="width=390, viewport-fit=cover">
+<title>Pace</title>
+<meta name="description" content="Jonah's marathon training">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#3b3937">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.ico" sizes="any">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Pace">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/launch/750x1334.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/launch/828x1792.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/launch/1125x2436.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/launch/1242x2688.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/launch/1170x2532.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/launch/1179x2556.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/launch/1206x2622.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:420px) and (device-height:912px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/launch/1260x2736.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/launch/1284x2778.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/launch/1290x2796.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/launch/1320x2868.jpg">
+<link rel="preload" as="image" href="assets/valley.jpg">
+<style>
+@font-face { font-family: Figtree; src: url(assets/figtree.woff2) format('woff2'); font-weight: 300 900; font-display: block }
+* { -webkit-tap-highlight-color: transparent }
+html, body { margin: 0; height: 100%; background: #3b3937; overflow: hidden; overscroll-behavior: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
+body { font-family: Figtree, system-ui, sans-serif; -webkit-font-smoothing: antialiased; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none }
+#app { position: absolute; left: 50%; top: 0; width: 390px; margin-left: -195px; height: 100vh; height: 100dvh; overflow: hidden auto; background: #1c1c1c }
+#screen, #dim, #runner { position: absolute; left: 0; right: 0; top: 0; height: 100%; min-height: 780px }
+#dim { background: rgba(0,0,0,0.34); pointer-events: none }
+#runner { pointer-events: none }
+@media (display-mode: standalone) { #app { height: 100vh; overflow: hidden } }
+@media (min-width: 600px) and (min-height: 900px) { #app { height: 844px; top: 50%; margin-top: -422px; border-radius: 44px } }
+a { color: #fff }
+button { font: inherit; cursor: pointer }
+.wheel { scrollbar-width: none } .wheel::-webkit-scrollbar, .weeks::-webkit-scrollbar { display: none } .weeks { scrollbar-width: none; outline: none }
+.wheel:focus-visible { outline: 2px solid rgba(255,255,255,.7); outline-offset: -2px; border-radius: 14px }
+button:focus-visible, a:focus-visible { outline: 2px solid #fff; outline-offset: 3px }
+.wait section, .wait h2, .wait nav, .wait img[alt="App logo"] { opacity: 0 !important }
+.playing { pointer-events: none }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }
+</style>
+</head>
+<body>
+<div id="app" class="wait playing">
+<div id="screen"><img src="assets/valley.jpg" alt="" style="position: absolute; width: 390px; height: 100%; object-fit: cover"></div>
+<div id="dim" aria-hidden="true"></div>
+<div id="runner" aria-hidden="true"></div>
+</div>
+<script src="core.js"></script>
+<script src="screens.js"></script>
+<script src="opening.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
