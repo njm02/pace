@@ -23,6 +23,10 @@ App.show('Home');
 const ready = Promise.all([document.fonts ? document.fonts.load('500 18px Figtree') : 0, ...[...document.querySelectorAll('#app img')].map((i) => (i.decode ? i.decode() : 0))]).catch(() => {});
 Promise.race([ready, new Promise((r) => setTimeout(r, 1500))]).then(() => Opening.play());
 
+// it's an app, so no pinch or double tap zoom
+for (const e of ['gesturestart', 'gesturechange', 'gestureend', 'dblclick']) document.addEventListener(e, (x) => x.preventDefault(), { passive: false });
+document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+
 // coming back to the app: a new day refreshes it, and after half an hour away the opening plays again
 let left = 0;
 document.addEventListener('visibilitychange', () => {

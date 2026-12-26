@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <!-- every iPhone fits this width to its own screen: a bigger number makes everything look smaller -->
-<meta name="viewport" content="width=424, viewport-fit=cover">
+<meta name="viewport" content="width=424, viewport-fit=cover, user-scalable=no">
 <title>Pace</title>
 <meta name="description" content="Jonah's marathon training">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#3b3937">
+<meta name="theme-color" content="#93908e">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon.ico" sizes="any">
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
@@ -15,7 +15,8 @@
 <meta name="apple-mobile-web-app-title" content="Pace">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!-- "default": the app starts below the clock and iOS paints that strip in the colour of #cap. "black-translucent" would blur it. -->
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/launch/750x1334.jpg">
 <link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/launch/828x1792.jpg">
 <link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/launch/1125x2436.jpg">
@@ -30,15 +31,20 @@
 <link rel="preload" as="image" href="assets/valley.jpg">
 <style>
 @font-face { font-family: Figtree; src: url(assets/figtree.woff2) format('woff2'); font-weight: 300 900; font-display: block }
-* { -webkit-tap-highlight-color: transparent }
-html, body { margin: 0; height: 100%; background: #3b3937; overflow: hidden; overscroll-behavior: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
-body { font-family: Figtree, system-ui, sans-serif; -webkit-font-smoothing: antialiased; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none }
-#app { position: absolute; left: 50%; top: 0; width: 424px; margin-left: -212px; height: 100vh; height: 100dvh; overflow: hidden auto; background: #1c1c1c }
+* { -webkit-tap-highlight-color: transparent; touch-action: pan-x pan-y } /* no pinch or double tap zoom */
+html, body { margin: 0; height: 100%; background: #93908e; overflow: hidden; overscroll-behavior: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
+body { font-family: Figtree, system-ui, sans-serif; -webkit-font-smoothing: antialiased; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none }
+/* the page is drawn for the whole screen, then lifted so its first strip sits behind the clock */
+#app { position: absolute; left: 50%; top: calc(-1 * var(--lift, 0px)); width: 424px; margin-left: -212px; height: var(--tall, 100dvh); overflow: hidden auto; background: #93908e }
+#cap { position: fixed; left: 0; top: 0; width: 100%; height: 11px; background-color: #615f5e; z-index: 10 } /* iOS copies this colour behind the clock */
+.sky { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--lift, 0px) + 46px); pointer-events: none; background: linear-gradient(180deg, #93908e calc(var(--lift, 0px) + 10px), rgba(147,144,142,0)) }
+header > div:first-child { top: var(--lift, 0px) !important } /* start the blur at the visible edge, or it gets cut off */
+#probe { position: absolute; visibility: hidden; width: 0; height: env(safe-area-inset-top, 0px) }
+nav { transform: scale(.8); transform-origin: 50% 100% } nav a svg, nav button svg { transform: scale(1.14) }
 #screen, #dim, #runner { position: absolute; left: 0; right: 0; top: 0; height: 100%; min-height: 850px }
 #dim { background: rgba(0,0,0,0.34); pointer-events: none }
 #runner { pointer-events: none }
-@media (display-mode: standalone) { #app { height: 100vh; overflow: hidden } }
-@media (min-width: 600px) and (min-height: 940px) { #app { height: 919px; top: 50%; margin-top: -460px; border-radius: 44px } }
+@media (min-width: 600px) and (min-height: 940px) { #cap { display: none } #app { height: 919px; top: 50%; margin-top: -460px; border-radius: 44px } }
 a { color: #fff }
 button { font: inherit; cursor: pointer }
 .wheel { scrollbar-width: none } .wheel::-webkit-scrollbar, .weeks::-webkit-scrollbar { display: none } .weeks { scrollbar-width: none; outline: none }
@@ -50,6 +56,20 @@ button:focus-visible, a:focus-visible { outline: 2px solid #fff; outline-offset:
 </style>
 </head>
 <body>
+<div id="cap" aria-hidden="true"></div><div id="probe"></div>
+<script>
+// fit the app to the real screen. Measured, because iOS can report the wrong height just after launch.
+function fit() {
+  const css = document.documentElement.style, app = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  if (innerWidth > 600) { css.removeProperty('--lift'); css.removeProperty('--tall'); return; }
+  const full = Math.max(screen.width, screen.height) / Math.min(screen.width, screen.height) * innerWidth;
+  const under = document.getElementById('probe').offsetHeight > 20; // an older icon, where the app runs behind the clock
+  const lift = !app ? 50 : under ? 0 : Math.max(0, Math.min(80, full - innerHeight));
+  css.setProperty('--lift', lift + 'px');
+  css.setProperty('--tall', (app && under ? full : innerHeight + lift) + 1 + 'px');
+}
+fit(); for (const e of ['resize', 'pageshow', 'orientationchange']) addEventListener(e, fit); setTimeout(fit, 400); setTimeout(fit, 1200);
+</script>
 <div id="app" class="wait playing">
 <div id="screen"><img src="assets/valley.jpg" alt="" style="position: absolute; width: 424px; height: 100%; object-fit: cover"></div>
 <div id="dim" aria-hidden="true"></div>
