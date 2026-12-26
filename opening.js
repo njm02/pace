@@ -5,12 +5,12 @@ const Opening = (() => {
   const SVG = `<svg class="r-logo" style="position:absolute;left:0;top:0;transform-origin:0 0;overflow:visible;fill:#ffffff" viewBox="0 0 400 400" width="400" height="400"><defs><mask id="r-m0" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="400"><path class="r-j" fill="none" stroke="#fff" stroke-width="48" pathLength="1" stroke-dasharray="1 2" d="M80 212Q150 278 206 236Q227 214 227 181V160"/><rect class="r-px" fill="#fff" x="189" y="132" width="54" height="29" data-ox="243" data-oy="145"/><rect class="r-px" fill="#fff" x="159" y="150" width="33" height="39" data-ox="192" data-oy="154"/><rect class="r-px" fill="#fff" x="233" y="103" width="33" height="39" data-ox="237" data-oy="138"/></mask><mask id="r-m1" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="400"><rect class="r-px" fill="#fff" x="249" y="177" width="37" height="26" data-ox="250" data-oy="190"/><rect class="r-px" fill="#fff" x="277" y="155" width="31" height="31" data-ox="281" data-oy="182"/></mask><mask id="r-m2" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="400"><path class="r-l" fill="none" stroke="#fff" stroke-width="54" pathLength="1" stroke-dasharray="1 2" d="M224 214Q286 240 297 305"/></mask></defs><g class="r-still"></g><path class="r-run" transform="scale(.02)" fill-rule="evenodd"></path></svg>`;
   const BOX = [85.0, 104.5, 229.75, 190.75];
   const BUILD = 0.7, STRIDE = 0.4, STRIDES = 3, HOLD = 0.08, GLIDE = 0.75; // seconds
-  const SKY = [147, 144, 142], cap = document.getElementById('cap');
+  const cap = document.getElementById('cap');
   let playing = false;
   function play() {
     const stage = document.getElementById('app'), dim = document.getElementById('dim'), logo = document.getElementById('runner');
     if (playing) return;
-    const root = document.getElementById('screen').firstElementChild, mark = root.querySelector('img[alt="App logo"]');
+    const root = document.getElementById('screen').firstElementChild, mark = document.getElementById('mark');
     const cards = [...root.children].filter((e) => e.matches('section, h2') || e.querySelector('nav')), anims = [];
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { stage.className = ''; dim.style.opacity = 0; cap.style.backgroundColor = 'rgb(' + SKY + ')'; return; }
     playing = true; stage.className = 'wait playing'; dim.style.opacity = 1; logo.innerHTML = SVG;
@@ -19,7 +19,7 @@ const Opening = (() => {
     const c01 = (x) => Math.max(0, Math.min(1, x)), span = (t, a, b) => c01((t - a) / (b - a)), out3 = (x) => 1 - Math.pow(1 - x, 3);
     const inOut = (x) => x < 0.5 ? 8 * x * x * x * x : 1 - Math.pow(-2 * x + 2, 4) / 2;
     const pop = (x) => x <= 0 ? 0 : 1 + 2.4 * Math.pow(x - 1, 3) + 1.4 * Math.pow(x - 1, 2);
-    const runEnd = BUILD + STRIDES * STRIDE, go = runEnd + HOLD, B = BOX, H = stage.clientHeight;
+    const runEnd = BUILD + STRIDES * STRIDE, go = runEnd + HOLD, B = BOX, H = stage.clientHeight, top = parseFloat(getComputedStyle(stage).getPropertyValue('--lift')) + 5 + 38.5 * 596 / 716 / 2;
     let last = null, t = 0, revealed = false;
     const reveal = () => {
       revealed = true;
@@ -44,8 +44,8 @@ const Opening = (() => {
       still.style.visibility = running ? 'hidden' : 'visible'; run.style.visibility = running ? 'visible' : 'hidden';
       if (running) run.setAttribute('d', FRAMES[Math.floor((t - BUILD) / STRIDE * FRAMES.length + 1e-4) % FRAMES.length]);
       const k = inOut(span(t, go, go + GLIDE)), mix = (a, c) => a + (c - a) * k;
-      const s0 = 195 / B[2], s = mix(s0, 42 * 712 / 716 / B[2]); // lands exactly on the logo in the top bar
-      svg.style.transform = `translate(${212 - (B[0] + B[2] / 2) * s}px,${mix(H / 2, 97.5) - (B[1] + B[3] / 2) * s}px) scale(${s})`;
+      const s0 = 195 / B[2], s = mix(s0, 38.5 * 712 / 716 / B[2]); // lands exactly on the logo in the top bar
+      svg.style.transform = `translate(${212 - (B[0] + B[2] / 2) * s}px,${mix(H / 2, top) - (B[1] + B[3] / 2) * s}px) scale(${s})`;
       const lit = span(t, go + 0.1, go + 0.6); dim.style.opacity = 1 - lit;
       cap.style.backgroundColor = 'rgb(' + SKY.map((c) => Math.round(c * (0.66 + 0.34 * lit))) + ')'; // the strip behind the clock brightens with the sky
     };
