@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- 390 is the width the app was designed at; iPhones scale it to fit their own screen -->
-<meta name="viewport" content="width=390, viewport-fit=cover">
+<!-- every iPhone fits this width to its own screen: a bigger number makes everything look smaller -->
+<meta name="viewport" content="width=424, viewport-fit=cover">
 <title>Pace</title>
 <meta name="description" content="Jonah's marathon training">
 <meta name="robots" content="noindex">
@@ -33,12 +33,12 @@
 * { -webkit-tap-highlight-color: transparent }
 html, body { margin: 0; height: 100%; background: #3b3937; overflow: hidden; overscroll-behavior: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
 body { font-family: Figtree, system-ui, sans-serif; -webkit-font-smoothing: antialiased; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none }
-#app { position: absolute; left: 50%; top: 0; width: 390px; margin-left: -195px; height: 100vh; height: 100dvh; overflow: hidden auto; background: #1c1c1c }
-#screen, #dim, #runner { position: absolute; left: 0; right: 0; top: 0; height: 100%; min-height: 780px }
+#app { position: absolute; left: 50%; top: 0; width: 424px; margin-left: -212px; height: 100vh; height: 100dvh; overflow: hidden auto; background: #1c1c1c }
+#screen, #dim, #runner { position: absolute; left: 0; right: 0; top: 0; height: 100%; min-height: 850px }
 #dim { background: rgba(0,0,0,0.34); pointer-events: none }
 #runner { pointer-events: none }
 @media (display-mode: standalone) { #app { height: 100vh; overflow: hidden } }
-@media (min-width: 600px) and (min-height: 900px) { #app { height: 844px; top: 50%; margin-top: -422px; border-radius: 44px } }
+@media (min-width: 600px) and (min-height: 940px) { #app { height: 919px; top: 50%; margin-top: -460px; border-radius: 44px } }
 a { color: #fff }
 button { font: inherit; cursor: pointer }
 .wheel { scrollbar-width: none } .wheel::-webkit-scrollbar, .weeks::-webkit-scrollbar { display: none } .weeks { scrollbar-width: none; outline: none }
@@ -51,7 +51,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #fff; outline-offset:
 </head>
 <body>
 <div id="app" class="wait playing">
-<div id="screen"><img src="assets/valley.jpg" alt="" style="position: absolute; width: 390px; height: 100%; object-fit: cover"></div>
+<div id="screen"><img src="assets/valley.jpg" alt="" style="position: absolute; width: 424px; height: 100%; object-fit: cover"></div>
 <div id="dim" aria-hidden="true"></div>
 <div id="runner" aria-hidden="true"></div>
 </div>

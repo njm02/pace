@@ -44,7 +44,7 @@ const Opening = (() => {
       if (running) run.setAttribute('d', FRAMES[Math.floor((t - BUILD) / STRIDE * FRAMES.length + 1e-4) % FRAMES.length]);
       const k = inOut(span(t, go, go + GLIDE)), mix = (a, c) => a + (c - a) * k;
       const s0 = 195 / B[2], s = mix(s0, 42 * 712 / 716 / B[2]); // lands exactly on the logo in the top bar
-      svg.style.transform = `translate(${195 - (B[0] + B[2] / 2) * s}px,${mix(H / 2, 71.5) - (B[1] + B[3] / 2) * s}px) scale(${s})`;
+      svg.style.transform = `translate(${212 - (B[0] + B[2] / 2) * s}px,${mix(H / 2, 97.5) - (B[1] + B[3] / 2) * s}px) scale(${s})`;
       dim.style.opacity = 1 - span(t, go + 0.1, go + 0.6);
     };
     const tick = (now) => {
