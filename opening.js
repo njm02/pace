@@ -11,7 +11,7 @@ const Opening = (() => {
     const stage = document.getElementById('app'), dim = document.getElementById('dim'), logo = document.getElementById('runner');
     if (playing) return;
     const root = document.getElementById('screen').firstElementChild, mark = document.getElementById('mark');
-    const cards = [...root.children].filter((e) => e.matches('section, h2') || e.querySelector('nav')), anims = [];
+    const cards = [...root.children].filter((e) => e.matches('section, h2')).concat(document.getElementById('tabs')), anims = [];
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { stage.className = ''; dim.style.opacity = 0; cap.style.backgroundColor = 'rgb(' + SKY + ')'; return; }
     playing = true; stage.className = 'wait playing'; dim.style.opacity = 1; logo.innerHTML = SVG;
     const q = (s) => logo.querySelector(s), svg = q('svg'), still = q('.r-still'), run = q('.r-run'), pixels = [...logo.querySelectorAll('.r-px')];
