@@ -82,9 +82,12 @@ const Tabs = (() => {
   return { select };
 })();
 App.show('Home');
+Opening.prepare();
 
 // play the opening once the photo and font are in, but never wait long
-const ready = Promise.all([document.fonts ? document.fonts.load('500 18px Figtree') : 0, ...[...document.querySelectorAll('#app img')].map((i) => (i.decode ? i.decode() : 0))]).catch(() => {});
+const ready = Promise.all([document.fonts ? document.fonts.load('500 18px Figtree') : 0, ...[...document.querySelectorAll('#app img')].map((i) => (i.decode ? i.decode() : 0)),
+  // unpack the card pictures now, so they don't interrupt the animation later
+  ...['home', 'done', 'log', 'day', 'list'].map((n) => { const i = new Image(); i.src = 'assets/glass-' + n + '.jpg'; return i.decode ? i.decode().catch(() => {}) : 0; })]).catch(() => {});
 Promise.race([ready, new Promise((r) => setTimeout(r, 1500))]).then(() => Opening.play());
 
 // it's an app, so no pinch or double tap zoom
