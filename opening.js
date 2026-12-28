@@ -8,7 +8,7 @@ const Opening = (() => {
   const EYE = [218, 212];
   const BUILD = 0.75, STRIDE = 0.4, STRIDES = 3, EASE_IN = 0.18, EASE_OUT = 0.3, OVERLAP = 0.14, GLIDE = 0.95; // seconds
   const RUN = STRIDES * STRIDE + (EASE_IN + EASE_OUT) / 2;
-  const SIZE = 195, FINAL = 38.5; // width in the opening, and in the top bar
+  const SIZE = 195; // width in the opening
   const AREA = [50, 80, 300, 285]; // the part of the drawing that is ever used
   let paths = null, playing = false;
   const c01 = (x) => Math.max(0, Math.min(1, x)), span = (t, a, b) => c01((t - a) / (b - a)), out3 = (x) => 1 - Math.pow(1 - x, 3);
@@ -26,6 +26,8 @@ const Opening = (() => {
     { px: [[249, 177, 37, 26, 250, 190], [277, 155, 31, 31, 281, 182]] },
     { d: 'M224 214Q286 240 297 305', w: 54, px: [] }
   ];
+  // one coordinate of a CSS cubic-bezier: x uses (x1, x2); y here is the plain 0-to-1 ease
+  const curve = (a, b, u) => 3 * (1 - u) * (1 - u) * u * a + 3 * (1 - u) * u * u * b + u * u * u;
   function prepare() {
     if (paths) return;
     const len = (d) => { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); return p.getTotalLength(); };
@@ -39,15 +41,17 @@ const Opening = (() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { stage.className = ''; dim.style.opacity = 0; return; }
     prepare(); playing = true; stage.className = 'wait playing'; dim.style.opacity = 1;
 
-    const css = getComputedStyle(stage), k = parseFloat(css.getPropertyValue('--k')) || 1, lift = parseFloat(css.getPropertyValue('--lift')) || 0;
-    const s0 = SIZE / BOX[2], s1 = FINAL * 712 / 716 / BOX[2], sharp = Math.min(3, devicePixelRatio || 1) * k * s0;
-    const make = () => { const c = document.createElement('canvas'); c.width = Math.ceil(AREA[2] * sharp); c.height = Math.ceil(AREA[3] * sharp); return c; };
-    const view = make(), spare = make(), ink = view.getContext('2d'), mask = spare.getContext('2d');
-    view.style.cssText = 'position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;width:' + AREA[2] * s0 + 'px;height:' + AREA[3] * s0 + 'px';
+    // everything below is in screen points: from the middle of the screen to exactly where the top bar's logo sits
+    const app = stage.getBoundingClientRect(), home = mark.getBoundingClientRect(), k = app.width / 424;
+    const s0 = SIZE / BOX[2] * k, s1 = home.width / BOX[2], sharp = Math.min(3, devicePixelRatio || 1) * s0;
+    const make = (part) => { const c = document.createElement('canvas'); c.width = Math.ceil(AREA[2] * sharp * part); c.height = Math.ceil(AREA[3] * sharp * part); c.style.cssText = 'position:absolute;left:0;top:0;width:' + AREA[2] * s0 + 'px;height:' + AREA[3] * s0 + 'px'; return c; };
+    const view = make(1), spare = make(1), ink = view.getContext('2d'), mask = spare.getContext('2d');
+    // the same logo drawn at a half and a quarter of the size: each takes over as it shrinks, so its edges stay clean
+    const smaller = [0.5, 0.25].map((part) => { const c = make(part), g = c.getContext('2d'); g.setTransform(sharp * part, 0, 0, sharp * part, -AREA[0] * sharp * part, -AREA[1] * sharp * part); g.fillStyle = '#fff'; paths.parts.forEach((p) => g.fill(p)); c.style.opacity = 0; return c; });
+    const box = document.createElement('div'); box.style.cssText = 'position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;width:' + AREA[2] * s0 + 'px;height:' + AREA[3] * s0 + 'px';
     const place = (s, x, y) => 'translate3d(' + (x - (EYE[0] - AREA[0]) * s) + 'px,' + (y - (EYE[1] - AREA[1]) * s) + 'px,0) scale(' + s / s0 + ')';
-    const endY = lift + 5 + FINAL * 596 / 716 / 2 + (EYE[1] - BOX[1] - BOX[3] / 2) * s1;
-    const from = place(s0, 212, stage.clientHeight / 2), to = place(s1, 212, endY);
-    view.style.transform = from; runner.replaceChildren(view);
+    const from = place(s0, app.left + app.width / 2, app.top + app.height / 2), to = place(s1, home.left + (EYE[0] - BOX[0]) * s1, home.top + (EYE[1] - BOX[1]) * s1);
+    box.style.transform = from; box.append(view, ...smaller); runner.replaceChildren(box);
 
     const clean = (g) => { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, view.width, view.height); g.setTransform(sharp, 0, 0, sharp, -AREA[0] * sharp, -AREA[1] * sharp); g.fillStyle = g.strokeStyle = '#fff'; };
     const whole = () => { clean(ink); paths.parts.forEach((p) => ink.fill(p)); };
@@ -73,10 +77,13 @@ const Opening = (() => {
     let last = null, t = 0, gliding = null, settled = false;
     function glide() { // handed to the phone's graphics chip, so nothing else can make it stutter
       const ms = GLIDE * 1000;
-      gliding = view.animate([{ transform: from }, { transform: to }], { duration: ms, easing: 'cubic-bezier(0.6, 0, 0.16, 1)', fill: 'forwards' });
+      gliding = box.animate([{ transform: from }, { transform: to }], { duration: ms, easing: 'cubic-bezier(0.6, 0, 0.16, 1)', fill: 'forwards' });
+      const end = s1 / s0, when = (scale) => { const want = (1 - scale) / (1 - end); let a = 0, b = 1; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (curve(0, 1, m) < want) a = m; else b = m; } return curve(0.6, 0.16, a); }; // when it reaches a given size
+      const half = when(0.5), quarter = when(0.27), swap = (el, on, off) => el.animate([{ opacity: on ? 0 : 1 }, { opacity: on ? 0 : 1, offset: on || off }, { opacity: 1, offset: on || off }, { opacity: 1, offset: on ? off || 1 : off }, { opacity: on && !off ? 1 : 0, offset: off || 1 }, { opacity: on && !off ? 1 : 0 }], { duration: ms, fill: 'forwards' });
+      swap(view, 0, half); swap(smaller[0], half, quarter); swap(smaller[1], quarter, 0);
       dim.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, delay: 80, easing: 'ease-in-out', fill: 'backwards' }); dim.style.opacity = 0;
       cards.forEach((e, i) => e.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 560, delay: 550 + i * 50, easing: soft, fill: 'backwards' }));
-      mark.animate([{ opacity: 0 }, { opacity: 0, offset: 0.86 }, { opacity: 1 }], { duration: ms, fill: 'backwards' }); // the real logo takes over once it has all but stopped
+      mark.animate([{ opacity: 0 }, { opacity: 0 }], { duration: ms, fill: 'backwards' }); // the real logo takes over in the same place, at the same size
       stage.className = 'playing';
       const done = () => { if (!playing) return; runner.replaceChildren(); stage.className = ''; playing = false; };
       gliding.onfinish = done; setTimeout(done, ms + 600); // taps are off while it plays, so make sure it always ends

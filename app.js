@@ -99,6 +99,13 @@ const ready = Promise.all([document.fonts ? document.fonts.load('500 18px Figtre
 ]).catch(() => {});
 Promise.race([ready, new Promise((r) => setTimeout(r, 1500))]).then(() => { Opening.play(); setTimeout(() => App.warm(), 3800); });
 
+// tap the logo: back to the top, with everything up to date
+document.getElementById('top').addEventListener('click', () => {
+  const list = document.querySelector('.page.on .weeks'); if (!list) return;
+  App.screens[App.tab].draw();
+  list.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+});
+
 // it's an app, so no pinch or double tap zoom
 for (const e of ['gesturestart', 'gesturechange', 'gestureend', 'dblclick']) document.addEventListener(e, (x) => x.preventDefault(), { passive: false });
 document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });

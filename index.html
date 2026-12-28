@@ -39,8 +39,11 @@ body { font-family: Figtree, system-ui, sans-serif; -webkit-font-smoothing: anti
 #app { position: absolute; left: 0; top: 0; width: 424px; height: var(--tall, 100dvh); transform: translate(var(--x, 0px), var(--y, 0px)) scale(var(--k, 1)); transform-origin: 0 0; overflow: hidden auto; background: #908d8b }
 /* --k fits the 424 wide design to the screen, --lift is how much of it sits behind the clock */
 #cap { position: fixed; left: 0; top: 0; width: 100%; height: 11px; background-color: #908d8b; z-index: 10 } /* iOS copies this colour behind the clock. It never changes, so it can never flash */
-#mark { position: absolute; left: 50%; top: calc(5px * var(--k, 1)); width: calc(38.5px * var(--k, 1)); transform: translateX(calc(-50% - 3px * var(--k, 1))); pointer-events: none } /* the logo in the top bar, nudged so its weight is centred */
+#mark { position: absolute; left: 50%; top: calc(5.1px * var(--k, 1)); width: calc(38.3px * var(--k, 1)); height: calc(31.8px * var(--k, 1)); transition: scale .3s cubic-bezier(.3, 1.4, .5, 1); transform: translateX(calc(-50% - 3px * var(--k, 1))); pointer-events: none } /* the logo in the top bar, nudged so its weight is centred */
 body:has(#app.wait) #mark { opacity: 0 }
+/* tapping the logo goes back to the top; starts below the first few points, which iOS reads for the clock strip */
+#top { position: absolute; left: 50%; top: calc(8px * var(--k, 1)); width: calc(110px * var(--k, 1)); height: calc(42px * var(--k, 1)); margin-left: calc(-55px * var(--k, 1)); padding: 0; border: 0; background: none; border-radius: 20px }
+body:not(:has(.page.on .weeks)) #top, body:has(#app.wait) #top { display: none } #cap:has(#top:active) #mark { scale: .86 }
 .sky { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--lift, 0px) + 46px); pointer-events: none; background: linear-gradient(180deg, rgb(var(--sky)) calc(var(--lift, 0px) + 10px), rgba(var(--sky), 0)) }
 header .sky { height: calc(var(--lift, 0px) + 34px) } /* the sky colour lets go sooner here, so the cards show through the bar */
 header > div:first-child { top: var(--lift, 0px) !important } /* start the blur at the visible edge, or it gets cut off */
@@ -62,9 +65,9 @@ header > div:first-child { top: var(--lift, 0px) !important } /* start the blur 
 .weeks > section, .weeks > div > section { background-color: #6f6d6a } /* if a picture is ever late, the card is grey, not see-through */
 .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 134px; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(180deg, transparent, rgba(0,0,0,.58) 72px, #000 124px); mask-image: linear-gradient(180deg, transparent, rgba(0,0,0,.58) 72px, #000 124px) }
 .floor > div { bottom: 0; height: var(--tall, 100dvh) }
-#screen, #tabs, #dim, #runner { position: absolute; left: 0; right: 0; top: 0; height: 100%; min-height: 850px }
+#screen, #tabs, #dim { position: absolute; left: 0; right: 0; top: 0; height: 100%; min-height: 850px }
 #dim { background: linear-gradient(180deg, transparent 7.5%, rgba(0,0,0,.34) 46%); pointer-events: none } /* clear at the top, to match the clock strip */
-#runner { pointer-events: none }
+#runner { position: fixed; left: 0; top: 0; z-index: 20; pointer-events: none } /* above the clock strip, so nothing crosses the logo */
 @media (min-width: 600px) and (min-height: 940px) { #app { border-radius: 44px } }
 a { color: #fff }
 button { font: inherit; cursor: pointer }
@@ -77,7 +80,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #fff; outline-offset:
 </style>
 </head>
 <body>
-<div id="cap"><img id="mark" src="assets/logo.png" alt="Pace"></div><div id="probe"></div>
+<div id="cap"><svg id="mark" viewBox="85 104.5 229.75 190.75" fill="#fff" role="img" aria-label="Pace"><path d="M236.370 104.682 L262.279 104.682 A2.0 2.0 0 0 1 264.279 106.682 L264.279 138.598 A2.0 2.0 0 0 1 262.279 140.598 L243.083 140.598 A2.0 2.0 0 0 0 241.083 142.598 L241.083 180.190 A83.855 83.855 0 0 1 205.509 248.751 A93.038 93.038 0 0 1 191.995 256.656 A104.293 104.293 0 0 1 86.190 247.184 A2.0 2.0 0 0 1 85.966 244.124 L111.043 219.829 A2.0 2.0 0 0 1 113.647 219.674 A74.743 74.743 0 0 0 181.518 231.458 A44.308 44.308 0 0 0 211.842 196.446 A79.689 79.689 0 0 0 212.908 183.453 L212.908 159.065 A2.0 2.0 0 0 0 210.908 157.065 L192.580 157.065 A2.0 2.0 0 0 0 190.580 159.065 L190.580 184.976 A2.0 2.0 0 0 1 188.580 186.976 L162.700 186.976 A2.0 2.0 0 0 1 160.700 184.976 L160.700 154.336 A2.0 2.0 0 0 1 162.700 152.336 L188.580 152.336 A2.0 2.0 0 0 0 190.580 150.336 L190.580 136.042 A2.0 2.0 0 0 1 192.580 134.042 L232.370 134.042 A2.0 2.0 0 0 0 234.370 132.042 L234.370 106.682 A2.0 2.0 0 0 1 236.370 104.682 Z"/><path d="M280.823 156.395 L304.605 156.395 A2.0 2.0 0 0 1 306.605 158.395 L306.605 182.696 A2.0 2.0 0 0 1 304.605 184.696 L286.554 184.696 A2.0 2.0 0 0 0 284.554 186.696 L284.554 199.049 A2.0 2.0 0 0 1 282.554 201.049 L253.248 201.049 A2.0 2.0 0 0 1 251.286 198.664 A95.855 95.855 0 0 0 253.079 181.062 A2.0 2.0 0 0 1 255.079 179.080 L276.823 179.080 A2.0 2.0 0 0 0 278.823 177.080 L278.823 158.395 A2.0 2.0 0 0 1 280.823 156.395 Z"/><path d="M249.148 213.618 A99.210 99.210 0 0 1 314.554 292.741 A2.0 2.0 0 0 1 312.576 295.034 L277.874 295.034 A2.0 2.0 0 0 1 275.893 293.309 A70.616 70.616 0 0 0 235.883 239.052 A2.0 2.0 0 0 1 235.106 236.075 A95.855 95.855 0 0 0 246.623 214.784 A2.0 2.0 0 0 1 249.148 213.618 Z"/></svg><button id="top" type="button" aria-label="Back to top"></button></div><div id="probe"></div>
 <script>
 // fit the app to the real screen. Measured, because iOS can report the wrong height just after launch.
 const SKIES = [[135,132,131],[135,132,131],[135,133,131],[135,133,131],[135,133,131],[136,133,131],[136,133,132],[136,134,132],[136,134,132],[136,134,132],[136,134,132],[137,134,132],[137,134,133],[137,135,133],[137,135,133],[137,135,133],[137,135,133],[138,135,133],[138,135,134],[138,136,134],[138,136,134],[138,136,134],[139,136,134],[139,136,135],[139,137,135],[139,137,135],[139,137,135],[139,137,135],[140,137,135],[140,137,136],[140,138,136],[140,138,136],[140,138,136],[140,138,136],[141,138,136],[141,138,137],[141,139,137],[141,139,137],[141,139,137],[142,139,137],[142,139,138],[142,140,138],[142,140,138],[142,140,138],[143,140,138],[143,140,138],[143,140,139],[143,141,139],[143,141,139],[144,141,139],[144,141,139],[144,141,140],[144,142,140],[144,142,140],[144,142,140],[145,142,140],[145,142,140],[145,142,140],[145,143,141],[145,143,141],[145,143,141],[146,143,141],[146,143,141],[146,143,142],[146,144,142],[146,144,142],[147,144,142],[147,144,142],[147,144,142],[147,145,143],[147,145,143],[147,145,143],[148,145,143],[148,145,143],[148,145,144],[148,146,144],[148,146,144],[149,146,144],[149,146,144],[149,146,144],[149,146,145],[149,147,145],[149,147,145],[150,147,145],[150,147,145],[150,147,145],[150,148,146],[150,148,146],[151,148,146],[151,148,146],[151,148,146]]; // the sky's colour at each height, so the strip behind the clock always matches
@@ -108,8 +111,8 @@ fit(); for (const e of ['resize', 'pageshow', 'orientationchange']) addEventList
 <div class="tabs"><button type="button" data-tab="Home" aria-label="Today"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.1c0-.8.35-1.55.95-2.05l5.3-4.5a2.7 2.7 0 0 1 3.5 0l5.3 4.5c.6.5.95 1.25.95 2.05v6.4a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"></path><path d="M9.4 15.9c1.6 1.1 3.6 1.1 5.2 0"></path></svg></button><button type="button" data-tab="Plan" aria-label="Plan"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><rect x="3.75" y="5" width="16.5" height="15.5" rx="4.2"></rect><path d="M8.2 3.2v3.4M15.8 3.2v3.4M3.75 10.2h16.5M13.4 15.4h2.6"></path></svg></button><button type="button" data-tab="Progress" aria-label="Progress"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><rect x="3.75" y="3.75" width="16.5" height="16.5" rx="4.6"></rect><path d="M8.3 12.2v3.9M12 7.9v8.2M15.7 10.4v5.7"></path></svg></button></div>
 </nav></div>
 <div id="dim" aria-hidden="true"></div>
-<div id="runner" aria-hidden="true"></div>
 </div>
+<div id="runner" aria-hidden="true"></div>
 <script src="core.js"></script>
 <script src="screens.js"></script>
 <script src="opening.js"></script>
