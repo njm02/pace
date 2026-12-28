@@ -7,6 +7,7 @@
 <meta name="description" content="Jonah's marathon training">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#908d8b">
+<meta name="color-scheme" content="light only">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon.ico" sizes="any">
 <link rel="icon" href="icons/favicon-64.png" type="image/png">
@@ -27,7 +28,8 @@
 <link rel="apple-touch-startup-image" media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/launch/1284x2778.jpg">
 <link rel="apple-touch-startup-image" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/launch/1290x2796.jpg">
 <link rel="apple-touch-startup-image" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/launch/1320x2868.jpg">
-<link rel="preload" as="image" href="assets/valley.jpg">
+<link rel="preload" as="image" href="assets/valley.jpg" fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="assets/figtree.woff2" crossorigin>
 <style>
 @font-face { font-family: Figtree; src: url(assets/figtree.woff2) format('woff2'); font-weight: 300 900; font-display: block }
 * { -webkit-tap-highlight-color: transparent; touch-action: pan-x pan-y } /* no pinch or double tap zoom */
@@ -36,9 +38,9 @@ body { font-family: Figtree, system-ui, sans-serif; -webkit-font-smoothing: anti
 /* the page is drawn for the whole screen, then lifted so its first strip sits behind the clock */
 #app { position: absolute; left: 0; top: 0; width: 424px; height: var(--tall, 100dvh); transform: translate(var(--x, 0px), var(--y, 0px)) scale(var(--k, 1)); transform-origin: 0 0; overflow: hidden auto; background: #908d8b }
 /* --k fits the 424 wide design to the screen, --lift is how much of it sits behind the clock */
-#cap { position: fixed; left: 0; top: 0; width: 100%; height: 11px; background-color: #5f5d5c; z-index: 10 }
+#cap { position: fixed; left: 0; top: 0; width: 100%; height: 11px; background-color: #908d8b; z-index: 10 } /* iOS copies this colour behind the clock. It never changes, so it can never flash */
 #mark { position: absolute; left: 50%; top: calc(5px * var(--k, 1)); width: calc(38.5px * var(--k, 1)); transform: translateX(calc(-50% - 3px * var(--k, 1))); pointer-events: none } /* the logo in the top bar, nudged so its weight is centred */
-body:has(#app.wait) #mark { opacity: 0 } /* iOS copies this colour behind the clock */
+body:has(#app.wait) #mark { opacity: 0 }
 .sky { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--lift, 0px) + 46px); pointer-events: none; background: linear-gradient(180deg, rgb(var(--sky)) calc(var(--lift, 0px) + 10px), rgba(var(--sky), 0)) }
 header > div:first-child { top: var(--lift, 0px) !important } /* start the blur at the visible edge, or it gets cut off */
 #probe { position: absolute; visibility: hidden; width: 0; height: env(safe-area-inset-top, 0px) }
@@ -50,8 +52,17 @@ header > div:first-child { top: var(--lift, 0px) !important } /* start the blur 
 #lens { position: absolute; left: 5px; top: 5px; width: 82px; height: 49px; border-radius: 24.5px; background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.2)); box-shadow: inset 0 0 0 .8px rgba(255,255,255,.13), inset 0 -.8px .4px rgba(255,255,255,.16); will-change: transform } /* moved by the spring in app.js; no CSS transition here, or iOS shows it twice */
 #bar .tabs { position: absolute; left: 5px; right: 5px; top: 0; display: flex }
 #bar button { flex: 1; height: 59px; padding: 0; border: 0; border-radius: 29px; background: none; color: #fff; display: flex; align-items: center; justify-content: center; touch-action: none } #bar svg { transition: scale .25s ease } #bar.held button.near svg { scale: 1.1 }
+/* one photo behind everything; a tiny copy built into the page shows until it is ready */
+#scene, .floor > div { position: absolute; left: 0; right: 0; height: 100%; min-height: 850px } #scene { top: 0; background: url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAA4ABoDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDv6SiikMKSlooAZvFG8VyOn61ImElYunueRW7FcrLGJEbKnvQBo7xRvFYlzqix5VMlvWqB1OUk8/rQBzsUyEnIC4q8t6YLfduPzdFB6/Ws6N3Xrg/UVZtw7uHMW5M854oAuWskV3GxZ/LdeoY/yo8uP/nutVrhIUkxAD+PrTN7eq0AMgdUfLcqfbkVqW5jkBIfbuGDxRRQBVudPniQycMnqDVXY3rRRQB//9k=) center / cover }
+#scene img, .floor img { position: absolute; left: 0; top: 0; width: 424px; height: 100%; object-fit: cover } .scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.42), rgba(0,0,0,0.12) 42%, rgba(0,0,0,0.2) 60%, rgba(0,0,0,0.62)) }
+/* all three tabs stay ready; only one shows */
+.page { position: absolute; inset: 0; visibility: hidden; contain: layout paint style } .page.on { visibility: visible }
+.frost { position: absolute; left: 0; top: 0; width: 212px; height: 459.5px; max-width: none; transform-origin: 0 0; will-change: transform; pointer-events: none }
+.weeks > section, .weeks > div > section { background-color: #6f6d6a } /* if a picture is ever late, the card is grey, not see-through */
+.floor { position: absolute; left: 0; right: 0; bottom: 0; height: 134px; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(180deg, transparent, rgba(0,0,0,.58) 72px, #000 124px); mask-image: linear-gradient(180deg, transparent, rgba(0,0,0,.58) 72px, #000 124px) }
+.floor > div { bottom: 0; height: var(--tall, 100dvh) }
 #screen, #tabs, #dim, #runner { position: absolute; left: 0; right: 0; top: 0; height: 100%; min-height: 850px }
-#dim { background: rgba(0,0,0,0.34); pointer-events: none }
+#dim { background: linear-gradient(180deg, transparent 7.5%, rgba(0,0,0,.34) 46%); pointer-events: none } /* clear at the top, to match the clock strip */
 #runner { pointer-events: none }
 @media (min-width: 600px) and (min-height: 940px) { #app { border-radius: 44px } }
 a { color: #fff }
@@ -83,13 +94,13 @@ function fit() {
   set('--k', k); set('--lift', lift + 'px'); set('--x', '0px'); set('--y', -clock + 'px');
   set('--tall', ((app && under ? long : H + clock) + 2) / k + 'px');
   SKY = SKIES[Math.round(Math.min(90, lift))]; set('--sky', SKY.join(','));
-  const stage = document.getElementById('app');
-  if (stage && !stage.classList.contains('wait')) cap.style.backgroundColor = 'rgb(' + SKY + ')';
+  cap.style.backgroundColor = 'rgb(' + SKY + ')';
 }
 fit(); for (const e of ['resize', 'pageshow', 'orientationchange']) addEventListener(e, fit); setTimeout(fit, 400); setTimeout(fit, 1200);
 </script>
 <div id="app" class="wait playing">
-<div id="screen"><img src="assets/valley.jpg" alt="" style="position: absolute; width: 424px; height: 100%; object-fit: cover"></div>
+<div id="scene"><img src="assets/valley.jpg" alt="" decoding="sync" fetchpriority="high"><i class="scrim"></i><i class="sky"></i></div>
+<div id="screen"></div>
 <div id="tabs"><nav id="bar" aria-label="Main">
 <div class="glass" aria-hidden="true"></div><div aria-hidden="true" style="position: absolute; inset: 0; box-sizing: border-box; border-radius: 29.5px; padding: 0.8px; pointer-events: none; background: linear-gradient(180deg, rgba(255,255,255,0.26), rgba(255,255,255,0.07) 50%, rgba(255,255,255,0.17)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)"></div>
 <div id="lens" aria-hidden="true"></div>

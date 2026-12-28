@@ -5,7 +5,7 @@
 const TEST = new URLSearchParams(location.search).get('date'); // ?date=2027-04-24 previews a day, with its own separate runs
 const Store = {
   key: TEST ? 'pace-preview-runs' : 'pace-runs-v1',
-  kept: null,
+  kept: null, rev: 0, // rev goes up with every change, so a tab knows if it is out of date
   all() {
     if (!this.kept) { try { this.kept = JSON.parse(localStorage.getItem(this.key)) || {}; } catch (e) { this.kept = {}; } }
     return this.kept;
@@ -13,7 +13,7 @@ const Store = {
   set(date, run) { // run: [tenths of a mile, seconds], or null to remove it
     const next = { ...this.all() };
     if (run) next[date] = run; else delete next[date];
-    this.kept = next;
+    this.kept = next; this.rev++;
     try { localStorage.setItem(this.key, JSON.stringify(next)); }
     catch (e) { alert('This run could not be saved on your phone. Please check that you have free storage and are not in a private tab.'); }
   }
@@ -94,5 +94,6 @@ function mount(Kind, host, props) {
     if (screen.componentDidUpdate) screen.componentDidUpdate();
   };
   if (screen.componentDidMount) screen.componentDidMount();
-  return () => { screen.draw = null; if (screen.componentWillUnmount) screen.componentWillUnmount(); view.drop(); };
+  let seen = Store.rev;
+  return { props, draw: () => { if (seen !== Store.rev) { seen = Store.rev; screen.draw(); } }, leave: () => { screen.draw = null; if (screen.componentWillUnmount) screen.componentWillUnmount(); view.drop(); host.replaceChildren(); } };
 }

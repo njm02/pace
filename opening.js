@@ -10,7 +10,6 @@ const Opening = (() => {
   const RUN = STRIDES * STRIDE + (EASE_IN + EASE_OUT) / 2;
   const SIZE = 195, FINAL = 38.5; // width in the opening, and in the top bar
   const AREA = [50, 80, 300, 285]; // the part of the drawing that is ever used
-  const cap = document.getElementById('cap');
   let paths = null, playing = false;
   const c01 = (x) => Math.max(0, Math.min(1, x)), span = (t, a, b) => c01((t - a) / (b - a)), out3 = (x) => 1 - Math.pow(1 - x, 3);
   const inOut = (x) => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
@@ -35,9 +34,9 @@ const Opening = (() => {
   function play() {
     const stage = document.getElementById('app'), dim = document.getElementById('dim'), runner = document.getElementById('runner'), mark = document.getElementById('mark');
     if (playing) return;
-    const root = document.getElementById('screen').firstElementChild;
+    const root = document.querySelector('.page.on').firstElementChild;
     const cards = [...root.children].filter((e) => e.matches('section, h2')).concat(document.getElementById('tabs')).filter((e) => getComputedStyle(e).visibility !== 'hidden');
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { stage.className = ''; dim.style.opacity = 0; cap.style.backgroundColor = 'rgb(' + SKY + ')'; return; }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { stage.className = ''; dim.style.opacity = 0; return; }
     prepare(); playing = true; stage.className = 'wait playing'; dim.style.opacity = 1;
 
     const css = getComputedStyle(stage), k = parseFloat(css.getPropertyValue('--k')) || 1, lift = parseFloat(css.getPropertyValue('--lift')) || 0;
@@ -79,7 +78,7 @@ const Opening = (() => {
       cards.forEach((e, i) => e.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 560, delay: 550 + i * 50, easing: soft, fill: 'backwards' }));
       mark.animate([{ opacity: 0 }, { opacity: 0, offset: 0.86 }, { opacity: 1 }], { duration: ms, fill: 'backwards' }); // the real logo takes over once it has all but stopped
       stage.className = 'playing';
-      const done = () => { if (!playing) return; runner.replaceChildren(); stage.className = ''; cap.style.backgroundColor = 'rgb(' + SKY + ')'; playing = false; };
+      const done = () => { if (!playing) return; runner.replaceChildren(); stage.className = ''; playing = false; };
       gliding.onfinish = done; setTimeout(done, ms + 600); // taps are off while it plays, so make sure it always ends
     }
     const tick = (now) => {
@@ -88,8 +87,7 @@ const Opening = (() => {
       else if (t < stop) running(travel(t - BUILD));
       else if (!settled) { settled = true; whole(); }
       if (!gliding && t >= go) glide();
-      if (gliding) { const lit = inOut(span(t, go + 0.08, go + 0.78)); cap.style.backgroundColor = 'rgb(' + SKY.map((c) => Math.round(c * (0.66 + 0.34 * lit))) + ')'; } // the strip behind the clock brightens with the sky
-      if (playing && t < go + 1) requestAnimationFrame(tick);
+      if (playing && !settled) requestAnimationFrame(tick);
     };
     building(0); requestAnimationFrame(tick);
   }
