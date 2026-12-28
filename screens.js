@@ -341,8 +341,8 @@ PlanScreen.template = String.raw`<div style="position: relative; width: 424px; h
 </div>
 <div class="floor" aria-hidden="true"><div><img src="assets/valley.jpg" alt="" decoding="sync"><i class="scrim"></i></div></div>
 <header ref="{{ barRef }}" style="position: absolute; left: 0; right: 0; top: 0; height: calc(var(--lift, 0px) + 46px); pointer-events: none">
-<div aria-hidden="true" style="position: absolute; inset: 0; overflow: hidden"><div data-bar="1" style="position: absolute; inset: 0 0 -40px; opacity: 0; -webkit-backdrop-filter: blur(9px) brightness(0.97); backdrop-filter: blur(9px) brightness(0.97)"></div></div>
-<div aria-hidden="true" data-bar="1" style="position: absolute; inset: 0; opacity: 0; background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.07))"></div>
+<div aria-hidden="true" style="position: absolute; inset: 0; overflow: hidden"><div data-bar="1" style="position: absolute; inset: 0 0 -40px; opacity: 0; -webkit-backdrop-filter: blur(6.5px); backdrop-filter: blur(6.5px)"></div></div>
+<div aria-hidden="true" data-bar="1" style="position: absolute; inset: 0; opacity: 0; background: linear-gradient(180deg, rgba(255,255,255,0), rgba(255,255,255,0.035))"></div>
 <div aria-hidden="true" data-bar="1" style="position: absolute; left: 0; right: 0; bottom: 0; height: 0.8px; opacity: 0; background: linear-gradient(90deg, rgba(255,255,255,0.08), rgba(255,255,255,0.3) 50%, rgba(255,255,255,0.08))"></div>
 <div class="sky" aria-hidden="true"></div>
 </header>
@@ -491,8 +491,8 @@ ProgressScreen.template = String.raw`<div style="position: relative; width: 424p
 </div>
 <div class="floor" aria-hidden="true"><div><img src="assets/valley.jpg" alt="" decoding="sync"><i class="scrim"></i></div></div>
 <header ref="{{ barRef }}" style="position: absolute; left: 0; right: 0; top: 0; height: calc(var(--lift, 0px) + 46px); pointer-events: none">
-<div aria-hidden="true" style="position: absolute; inset: 0; overflow: hidden"><div data-bar="1" style="position: absolute; inset: 0 0 -40px; opacity: 0; -webkit-backdrop-filter: blur(9px) brightness(0.97); backdrop-filter: blur(9px) brightness(0.97)"></div></div>
-<div aria-hidden="true" data-bar="1" style="position: absolute; inset: 0; opacity: 0; background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.07))"></div>
+<div aria-hidden="true" style="position: absolute; inset: 0; overflow: hidden"><div data-bar="1" style="position: absolute; inset: 0 0 -40px; opacity: 0; -webkit-backdrop-filter: blur(6.5px); backdrop-filter: blur(6.5px)"></div></div>
+<div aria-hidden="true" data-bar="1" style="position: absolute; inset: 0; opacity: 0; background: linear-gradient(180deg, rgba(255,255,255,0), rgba(255,255,255,0.035))"></div>
 <div aria-hidden="true" data-bar="1" style="position: absolute; left: 0; right: 0; bottom: 0; height: 0.8px; opacity: 0; background: linear-gradient(90deg, rgba(255,255,255,0.08), rgba(255,255,255,0.3) 50%, rgba(255,255,255,0.08))"></div>
 <div class="sky" aria-hidden="true"></div>
 </header>

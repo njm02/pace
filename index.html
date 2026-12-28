@@ -42,7 +42,7 @@ body { font-family: Figtree, system-ui, sans-serif; -webkit-font-smoothing: anti
 #mark { position: absolute; left: 50%; top: calc(5px * var(--k, 1)); width: calc(38.5px * var(--k, 1)); transform: translateX(calc(-50% - 3px * var(--k, 1))); pointer-events: none } /* the logo in the top bar, nudged so its weight is centred */
 body:has(#app.wait) #mark { opacity: 0 }
 .sky { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--lift, 0px) + 46px); pointer-events: none; background: linear-gradient(180deg, rgb(var(--sky)) calc(var(--lift, 0px) + 10px), rgba(var(--sky), 0)) }
-header .sky { height: calc(var(--lift, 0px) + 34px) } /* the sky colour lets go sooner here, so the cards show through the bar */
+header .sky { height: calc(var(--lift, 0px) + 24px) } /* the sky colour lets go sooner here, so the cards show through the bar */
 header > div:first-child { top: var(--lift, 0px) !important } /* start the blur at the visible edge, or it gets cut off */
 #probe { position: absolute; visibility: hidden; width: 0; height: env(safe-area-inset-top, 0px) }
 :root { --sky: 144,141,139 }
