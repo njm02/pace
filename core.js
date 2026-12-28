@@ -95,5 +95,5 @@ function mount(Kind, host, props) {
   };
   if (screen.componentDidMount) screen.componentDidMount();
   let seen = Store.rev;
-  return { props, draw: () => { if (seen !== Store.rev) { seen = Store.rev; screen.draw(); } }, leave: () => { screen.draw = null; if (screen.componentWillUnmount) screen.componentWillUnmount(); view.drop(); host.replaceChildren(); } };
+  return { props, screen, draw: () => { if (seen !== Store.rev) { seen = Store.rev; screen.draw(); } }, leave: () => { screen.draw = null; if (screen.componentWillUnmount) screen.componentWillUnmount(); view.drop(); host.replaceChildren(); } };
 }

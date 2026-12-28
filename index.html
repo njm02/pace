@@ -39,11 +39,11 @@ body { font-family: Figtree, system-ui, sans-serif; -webkit-font-smoothing: anti
 #app { position: absolute; left: 0; top: 0; width: 424px; height: var(--tall, 100dvh); transform: translate(var(--x, 0px), var(--y, 0px)) scale(var(--k, 1)); transform-origin: 0 0; overflow: hidden auto; background: #908d8b }
 /* --k fits the 424 wide design to the screen, --lift is how much of it sits behind the clock */
 #cap { position: fixed; left: 0; top: 0; width: 100%; height: 11px; background-color: #908d8b; z-index: 10 } /* iOS copies this colour behind the clock. It never changes, so it can never flash */
-#mark { position: absolute; left: 50%; top: calc(5.1px * var(--k, 1)); width: calc(38.3px * var(--k, 1)); height: calc(31.8px * var(--k, 1)); transition: scale .3s cubic-bezier(.3, 1.4, .5, 1); transform: translateX(calc(-50% - 3px * var(--k, 1))); pointer-events: none } /* the logo in the top bar, nudged so its weight is centred */
+#mark { position: absolute; left: 50%; top: calc(5.1px * var(--k, 1)); width: calc(38.3px * var(--k, 1)); height: calc(31.8px * var(--k, 1)); transform: translateX(calc(-50% - 3px * var(--k, 1))); pointer-events: none } /* the logo in the top bar, nudged so its weight is centred */
 body:has(#app.wait) #mark { opacity: 0 }
-/* tapping the logo goes back to the top; starts below the first few points, which iOS reads for the clock strip */
+/* tapping the logo goes back to the top, and on Plan it also closes the open week; starts below the first few points, which iOS reads for the clock strip */
 #top { position: absolute; left: 50%; top: calc(8px * var(--k, 1)); width: calc(110px * var(--k, 1)); height: calc(42px * var(--k, 1)); margin-left: calc(-55px * var(--k, 1)); padding: 0; border: 0; background: none; border-radius: 20px }
-body:not(:has(.page.on .weeks)) #top, body:has(#app.wait) #top { display: none } #cap:has(#top:active) #mark { scale: .86 }
+body:not(:has(.page.on .weeks)) #top, body:has(#app.wait) #top { display: none }
 .sky { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--lift, 0px) + 46px); pointer-events: none; background: linear-gradient(180deg, rgb(var(--sky)) calc(var(--lift, 0px) + 10px), rgba(var(--sky), 0)) }
 header .sky { height: calc(var(--lift, 0px) + 34px) } /* the sky colour lets go sooner here, so the cards show through the bar */
 header > div:first-child { top: var(--lift, 0px) !important } /* start the blur at the visible edge, or it gets cut off */
