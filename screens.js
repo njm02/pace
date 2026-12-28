@@ -270,7 +270,7 @@ const PlanScreen = class Component extends Screen {
     const total = runs.reduce((a, d) => a + PLAN[d][0], 0), longest = Math.max(...runs.map((d) => PLAN[d][0]));
     const ranOn = (d) => d <= this.now ? LOGS[d] : null;
     const ran = dates.reduce((a, d) => a + (d === Component.RACE ? 0 : ranOn(d)?.[0] ?? 0), 0), count = dates.filter((d) => d !== Component.RACE && ranOn(d)).length;
-    const pick = this.state.picks[n] ?? (current ? (dates.includes(this.now) ? this.now : dates[0]) : runs.reduce((a, d) => PLAN[d][0] > PLAN[a][0] ? d : a, runs[0]));
+    const pick = this.state.picks[n] ?? (current && dates.includes(this.now) ? this.now : dates[0]);
     const plan = PLAN[pick], log = ranOn(pick), started = past || current;
     const span = this.day(dates[0]) + '\u2013' + (dates[0].slice(5, 7) === dates[6].slice(5, 7) ? this.day(dates[6], { day: 'numeric' }) : this.day(dates[6]));
     const note = past ? count + ' of ' + runs.length + ' runs' : current ? mi(Math.max(0, total - ran)) + ' mi to go' : '';
